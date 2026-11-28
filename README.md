@@ -48,7 +48,7 @@ dotfiles/
 ```bash
 # Clone (with wallpapers submodule)
 git clone --recursive https://github.com/0xClumzzy/Dotfiles.git 
-cd ~/Projects/Dotfiles
+cd ~/Dotfiles
 
 # Interactive component installer (recommended)
 ./install-all.sh
