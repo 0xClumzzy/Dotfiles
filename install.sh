@@ -259,12 +259,12 @@ install_nvim() {
     link_config "$DOTFILES_DIR/.config/nvim/init.lua" "$CONFIG_DIR/nvim/init.lua"
 
     # Link all lua config files
-    for file in "$DOTFILES_DIR/.config/nvim/lua"/**/*.lua; do
-        if [ -f "$file" ]; then
+    if [ -d "$DOTFILES_DIR/.config/nvim/lua" ]; then
+        while IFS= read -r -d '' file; do
             local rel_path="${file#$DOTFILES_DIR/.config/nvim/}"
             link_config "$file" "$CONFIG_DIR/nvim/$rel_path"
-        fi
-    done
+        done < <(find "$DOTFILES_DIR/.config/nvim/lua" -type f -name '*.lua' -print0)
+    fi
 
     log_success "Nvim configuration installed"
 }
@@ -288,7 +288,7 @@ install_scripts() {
     mkdir -p "$HOME/scripts"
     if [ -d "$DOTFILES_DIR/scripts" ]; then
         cp -r "$DOTFILES_DIR/scripts/"* "$HOME/scripts/" 2>/dev/null || true
-        chmod +x "$HOME/scripts/"**/* 2>/dev/null || true
+        find "$HOME/scripts" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} + 2>/dev/null || true
     fi
 
     log_success "Scripts installed"
@@ -331,7 +331,7 @@ install_packages() {
     local packages=(
         "zsh" "git" "curl" "wget" "unzip"
         "neovim" "starship" "zoxide" "fzf" "eza" "bat" "fd" "ripgrep"
-        "trash-cli" "# fastfetch" "thefuck" "direnv" "atuin"
+        "trash-cli" "thefuck" "direnv" "atuin"
         "lazygit" "docker" "go" "rust" "nodejs" "python3" "python3-pip" "pipx"
     )
 
@@ -362,9 +362,20 @@ install_packages() {
 
 # Set zsh as default shell
 set_zsh_shell() {
-    if [ "$SHELL" != "$(which zsh)" ] && command -v zsh &>/dev/null; then
-        log_info "Setting zsh as default shell..."
-        chsh -s "$(which zsh)" && log_success "Default shell changed to zsh"
+    local zsh_path
+    zsh_path="$(command -v zsh 2>/dev/null || true)"
+    if [ -z "$zsh_path" ]; then
+        log_warn "zsh not found, skipping default shell change"
+        return 0
+    fi
+
+    if [ "${SHELL:-}" != "$zsh_path" ]; then
+        log_info "Setting zsh as default shell ($zsh_path)..."
+        if chsh -s "$zsh_path"; then
+            log_success "Default shell changed to zsh"
+        else
+            log_warn "Could not change default shell automatically. Run: chsh -s \"$zsh_path\""
+        fi
     fi
 }
 
