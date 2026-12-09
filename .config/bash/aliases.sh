@@ -527,55 +527,144 @@ alias music='scrcpy --start-app=com.spotify.music  --no-audio --new-display --ra
 alias browser='scrcpy --start-app=com.brave.browser --no-audio --new-display --raw-key-events --mouse=sdk --legacy-paste'
 #alias termux='scrcpy --start-app=com.termux --no-audio --new-display --raw-key-events --mouse=sdk --legacy-paste'
 
-# Add/persist aliases from the terminal
+# Manage aliases from the terminal (persisted in aliases file)
 # Usage:
-#   alias add <name> <command...>
-#   alias add <name>='<command>'
-# Without "add", behaves like the normal alias builtin.
+#   alias add <name> <command...>      Add a new alias
+#   alias add <name>='<command>'       Add a new alias
+#   alias list [pattern]               List managed aliases
+#   alias show <name>                  Show one managed alias
+#   alias edit <name> <command...>     Update an existing alias (or add it)
+#   alias rm <name>                    Remove an alias
+# Without these subcommands, behaves like the normal alias builtin.
 alias() {
     local alias_file="${DOTFILES_ALIASES_FILE:-$HOME/.config/bash/aliases.sh}"
+    local cmd="${1:-}"
 
-    if [ "${1:-}" = "add" ]; then
-        shift
-        if [ $# -lt 1 ]; then
-            echo "Usage: alias add <name> <command...>" >&2
-            echo "       alias add <name>='<command>'" >&2
-            return 2
-        fi
+    case "$cmd" in
+        add|edit|set|update|rm|remove|del|list|show|help)
+            ;;
+        *)
+            builtin alias "$@"
+            return $?
+            ;;
+    esac
 
+    shift
+
+    _alias_escape() {
+        printf "%s" "$1" | sed "s/'/'\\\\''/g"
+    }
+
+    _alias_parse_name_cmd() {
         local name="$1"
-        shift
-        local cmd="$*"
-
-        # Support: alias add name='command'
+        shift || true
+        local value="$*"
         case "$name" in
             *=*)
-                cmd="${name#*=}"
+                value="${name#*=}"
                 name="${name%%=*}"
                 ;;
         esac
-
-        # Strip one layer of surrounding quotes if passed as a single quoted arg
-        if [ -z "$cmd" ] && [ $# -eq 0 ]; then
-            :
-        fi
-        case "$cmd" in
-            \"*\") cmd="${cmd#\"}"; cmd="${cmd%\"}" ;;
-            \'*\') cmd="${cmd#\'}"; cmd="${cmd%\'}" ;;
+        case "$value" in
+            \"*\") value="${value#\"}"; value="${value%\"}" ;;
+            \'*\') value="${value#\'}"; value="${value%\'}" ;;
         esac
+        printf '%s\n%s\n' "$name" "$value"
+    }
 
-        if [ -z "$name" ] || [ -z "$cmd" ]; then
-            echo "Usage: alias add <name> <command...>" >&2
-            return 2
-        fi
+    _alias_exists() {
+        [ -f "$alias_file" ] && command grep -Eq "^alias[[:space:]]+$1=" "$alias_file"
+    }
 
-        mkdir -p "$(dirname "$alias_file")"
-        local escaped_cmd
-        escaped_cmd=${cmd//\'/\'\\\'\'}
-        printf "alias %s='%s'\n" "$name" "$escaped_cmd" >> "$alias_file"
-        builtin alias "${name}=${cmd}"
-        echo "Added alias ${name}='${cmd}' to ${alias_file}"
-    else
-        builtin alias "$@"
-    fi
+    case "$cmd" in
+        add|edit|set|update)
+            if [ $# -lt 1 ]; then
+                echo "Usage: alias $cmd <name> <command...>" >&2
+                return 2
+            fi
+            local parsed name value escaped tmp
+            parsed="$(_alias_parse_name_cmd "$@")"
+            name="$(printf '%s\n' "$parsed" | sed -n '1p')"
+            value="$(printf '%s\n' "$parsed" | sed -n '2p')"
+            if [ -z "$name" ] || [ -z "$value" ]; then
+                echo "Usage: alias $cmd <name> <command...>" >&2
+                return 2
+            fi
+
+            mkdir -p "$(dirname "$alias_file")"
+            touch "$alias_file"
+            escaped="$(_alias_escape "$value")"
+
+            if _alias_exists "$name"; then
+                if [ "$cmd" = "add" ]; then
+                    echo "Alias '$name' already exists. Use: alias edit $name <command...>" >&2
+                    return 1
+                fi
+                tmp="$(mktemp)"
+                command grep -Ev "^alias[[:space:]]+${name}=" "$alias_file" > "$tmp" || true
+                command mv -f -- "$tmp" "$alias_file"
+                printf "alias %s='%s'\n" "$name" "$escaped" >> "$alias_file"
+                builtin alias "${name}=${value}"
+                echo "Updated alias ${name}='${value}'"
+            else
+                printf "alias %s='%s'\n" "$name" "$escaped" >> "$alias_file"
+                builtin alias "${name}=${value}"
+                echo "Added alias ${name}='${value}'"
+            fi
+            ;;
+
+        rm|remove|del)
+            local name="${1:-}"
+            if [ -z "$name" ]; then
+                echo "Usage: alias rm <name>" >&2
+                return 2
+            fi
+            if ! _alias_exists "$name"; then
+                echo "Alias '$name' not found in $alias_file" >&2
+                return 1
+            fi
+            local tmp
+            tmp="$(mktemp)"
+            command awk -v n="$name" '$0 !~ "^alias[[:space:]]+"n"=" { print }' "$alias_file" > "$tmp" && command mv -f -- "$tmp" "$alias_file"
+            unalias "$name" 2>/dev/null || true
+            echo "Removed alias '$name'"
+            ;;
+
+        list)
+            local pattern="${1:-}"
+            if [ ! -f "$alias_file" ]; then
+                echo "No alias file found at $alias_file" >&2
+                return 1
+            fi
+            if [ -n "$pattern" ]; then
+                command grep -E "^alias[[:space:]]+[A-Za-z0-9_@%:.,+-]*${pattern}[A-Za-z0-9_@%:.,+-]*=" "$alias_file" || true
+            else
+                command grep -E "^alias[[:space:]]+" "$alias_file" || true
+            fi
+            ;;
+
+        show)
+            local name="${1:-}"
+            if [ -z "$name" ]; then
+                echo "Usage: alias show <name>" >&2
+                return 2
+            fi
+            if [ -f "$alias_file" ] && command grep -Eq "^alias[[:space:]]+${name}=" "$alias_file"; then
+                command grep -E "^alias[[:space:]]+${name}=" "$alias_file"
+            else
+                builtin alias "$name" 2>/dev/null || { echo "Alias '$name' not found" >&2; return 1; }
+            fi
+            ;;
+
+        help)
+            echo "Usage:"
+            echo "  alias add <name> <command...>      Add alias (persisted)"
+            echo "  alias edit <name> <command...>     Update alias (persisted)"
+            echo "  alias rm <name>                    Remove alias (persisted)"
+            echo "  alias list [pattern]               List persisted aliases"
+            echo "  alias show <name>                  Show alias"
+            echo "  alias <name>='<command>'           Normal builtin alias behavior"
+            ;;
+    esac
 }
+alias you='fastfetch'
