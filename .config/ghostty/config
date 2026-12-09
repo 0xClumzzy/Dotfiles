@@ -2,7 +2,7 @@
 background-opacity = 0.70
 background-blur=20
 background=#000000
-foreground=#cdd6f4
+foreground=#a6adc8
 
 # typography - icursive fonts as default with cursive italics
 font-family = "Meslo iCursive S12"
