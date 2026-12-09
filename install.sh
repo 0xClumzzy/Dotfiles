@@ -217,6 +217,7 @@ install_shell() {
 
     # Zsh
     link_config "$DOTFILES_DIR/.config/zsh/zshrc" "$HOME/.zshrc"
+    link_config "$DOTFILES_DIR/.config/zsh/typing-animation.zsh" "$CONFIG_DIR/zsh/typing-animation.zsh" 2>/dev/null || true
 
     # Starship
     mkdir -p "$CONFIG_DIR"

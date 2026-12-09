@@ -162,3 +162,10 @@ fi
 export NVM_DIR="$HOME/.config/nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# ---- Typing animation (fade-in glow on text as you type) ----
+# Toggle in a session with: typing-animation on|off
+# Opt out permanently by setting _TYPING_ANIM_ENABLED=0 in ~/.zshrc.local
+if [ -f "$DOTFILES_DIR/zsh/typing-animation.zsh" ]; then
+    source "$DOTFILES_DIR/zsh/typing-animation.zsh"
+fi

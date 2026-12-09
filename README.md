@@ -24,7 +24,7 @@ A clean, modular, cross-platform dotfiles configuration with **transparent backg
 dotfiles/
 ├── .config/
 │   ├── bash/           # bashrc, exports.sh, path.sh, aliases.sh (shared)
-│   ├── zsh/            # zshrc (sources bash + OMZ plugins)
+│   ├── zsh/            # zshrc + typing-animation.zsh
 │   ├── starship/       # Noctalia monochrome theme
 │   ├── nvim/           # Modular LazyVim config
 │   ├── git/            # Git config + global ignore
@@ -208,6 +208,7 @@ mkcd foo    mkdir -p foo && cd foo
 - **Oh My Zsh** + plugins: `git`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, `fzf-tab`
 - **History**: 50k lines, shared across sessions, deduped
 - **Completion**: Case-insensitive, menu select, cached
+- **Typing animation**: animated effects on text as you type (`typing-animation style glow|rainbow|fire|glitch|wave`, `typing-animation on|off`)
 
 ---
 
