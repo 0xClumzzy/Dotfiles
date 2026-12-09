@@ -130,7 +130,7 @@ alias rebootforce='sudo reboot -f'
 alias shutdown='sudo shutdown now'
 
 # ---- Docker ----
-alias docker-clean='docker container prune -f && docker image prune -f && docker network prune -f && docker volume prune -f'
+# docker-clean is defined as a function below (with safety checks)
 alias dps='docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
 alias dpsa='docker ps -a --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"'
 alias dlogs='docker logs -f'
@@ -435,9 +435,9 @@ install_tools() {
             else
                 sudo yum install -y multitail tree zoxide trash-cli fzf bash-completion # fastfetch
             fi ;;
-        suse)    sudo zypper install -y multitail tree zoxide trash-cli fzf bash-completion # fastfetch ;;
-        debian)  sudo apt-get update && sudo apt-get install -y multitail tree zoxide trash-cli fzf bash-completion # fastfetch eza bat fd-find ripgrep ;;
-        arch)    sudo pacman -S --needed multitail tree zoxide trash-cli fzf bash-completion # fastfetch eza bat fd ripgrep ;;
+        suse)    sudo zypper install -y multitail tree zoxide trash-cli fzf bash-completion ;; # fastfetch
+        debian)  sudo apt-get update && sudo apt-get install -y multitail tree zoxide trash-cli fzf bash-completion ;; # fastfetch eza bat fd-find ripgrep
+        arch)    sudo pacman -S --needed multitail tree zoxide trash-cli fzf bash-completion ;; # fastfetch eza bat fd ripgrep
         slackware) echo "No install support for Slackware" ;;
         *)       echo "Unknown distribution" ;;
     esac
@@ -519,4 +519,63 @@ paruinstall() {
     set -euo pipefail
     git clone https://aur.archlinux.org/paru.git /tmp/paru
     cd /tmp/paru && makepkg -si
+}
+
+#Scrcpy
+alias termux='scrcpy --start-app=com.termux --no-audio --new-display --raw-key-events --mouse=sdk --legacy-paste'
+alias music='scrcpy --start-app=com.spotify.music  --no-audio --new-display --raw-key-events --mouse=sdk --legacy-paste'
+alias browser='scrcpy --start-app=com.brave.browser --no-audio --new-display --raw-key-events --mouse=sdk --legacy-paste'
+#alias termux='scrcpy --start-app=com.termux --no-audio --new-display --raw-key-events --mouse=sdk --legacy-paste'
+
+# Add/persist aliases from the terminal
+# Usage:
+#   alias add <name> <command...>
+#   alias add <name>='<command>'
+# Without "add", behaves like the normal alias builtin.
+alias() {
+    local alias_file="${DOTFILES_ALIASES_FILE:-$HOME/.config/bash/aliases.sh}"
+
+    if [ "${1:-}" = "add" ]; then
+        shift
+        if [ $# -lt 1 ]; then
+            echo "Usage: alias add <name> <command...>" >&2
+            echo "       alias add <name>='<command>'" >&2
+            return 2
+        fi
+
+        local name="$1"
+        shift
+        local cmd="$*"
+
+        # Support: alias add name='command'
+        case "$name" in
+            *=*)
+                cmd="${name#*=}"
+                name="${name%%=*}"
+                ;;
+        esac
+
+        # Strip one layer of surrounding quotes if passed as a single quoted arg
+        if [ -z "$cmd" ] && [ $# -eq 0 ]; then
+            :
+        fi
+        case "$cmd" in
+            \"*\") cmd="${cmd#\"}"; cmd="${cmd%\"}" ;;
+            \'*\') cmd="${cmd#\'}"; cmd="${cmd%\'}" ;;
+        esac
+
+        if [ -z "$name" ] || [ -z "$cmd" ]; then
+            echo "Usage: alias add <name> <command...>" >&2
+            return 2
+        fi
+
+        mkdir -p "$(dirname "$alias_file")"
+        local escaped_cmd
+        escaped_cmd=${cmd//\'/\'\\\'\'}
+        printf "alias %s='%s'\n" "$name" "$escaped_cmd" >> "$alias_file"
+        builtin alias "${name}=${cmd}"
+        echo "Added alias ${name}='${cmd}' to ${alias_file}"
+    else
+        builtin alias "$@"
+    fi
 }

@@ -2,6 +2,11 @@
 # ~/.bashrc - Modular configuration
 # Source order: exports -> path -> aliases -> prompt -> local
 
+# This file is bash-only; avoid noisy errors if sourced by zsh by mistake.
+if [ -n "${ZSH_VERSION:-}" ]; then
+    return 0 2>/dev/null || exit 0
+fi
+
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
@@ -99,3 +104,6 @@ fi
 if [ -f "$HOME/.bashrc.local" ]; then
     source "$HOME/.bashrc.local"
 fi
+export NVM_DIR="$HOME/.config/nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

@@ -5,7 +5,8 @@
 
 set -euo pipefail
 
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/Projects/Dotfiles}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 CONFIG_FILE="$HOME/.config/dotfiles-sync.conf"
 LOG_FILE="$HOME/.local/state/dotfiles-sync.log"
 LOCK_FILE="/tmp/dotfiles-sync.lock"
@@ -277,7 +278,6 @@ create_config() {
     cat > "$CONFIG_FILE" <<'EOF'
 # Dotfiles Sync Configuration
 # Per-machine config - edit freely, won't be synced
-# Generated on $(date)
 
 # ============ GIT SETTINGS ============
 # Git remote to push to

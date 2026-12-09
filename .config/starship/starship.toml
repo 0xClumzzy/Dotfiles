@@ -232,7 +232,6 @@ style = "fg:accent bold"
 min_time = 2000
 format = "[](fg:dim)[⏱ $duration]($style)[▸](fg:dim) "
 style = "fg:dim"
-symbol = ""
 show_notifications = true
 min_time_to_notify = 30000
 
@@ -247,12 +246,9 @@ time_range = "-"
 # ─── Prompt Character ──────────────────────────────
 [character]
 format = "$symbol "
-success_symbol = "0x❯"
-error_symbol = "0x✗"
-vicmd_symbol = "0x❮"
-style_success = "fg:bright bold"
-style_failure = "fg:accent bold"
-style_vimcmd = "fg:mid bold"
+success_symbol = "[❯](fg:bright bold)"
+error_symbol = "[✗](fg:accent bold)"
+vimcmd_symbol = "[❮](fg:mid bold)"
 
 # ─── Disabled Modules ──────────────────────────────
 [localip]

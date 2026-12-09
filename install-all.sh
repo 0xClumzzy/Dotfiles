@@ -44,8 +44,11 @@ check_installed() {
             ;;
         fonts)
             # Avoid pipefail issues with SIGPIPE from fc-list
+            local fc_list_cmd
+            fc_list_cmd="$(command -v fc-list 2>/dev/null || true)"
+            [ -z "$fc_list_cmd" ] && return 1
             set +o pipefail
-            /usr/bin/fc-list 2>/dev/null | grep -qi -e "nerd" -e "icursive"
+            "$fc_list_cmd" 2>/dev/null | grep -qi -e "nerd" -e "icursive"
             local result=$?
             set -o pipefail
             return $result
@@ -78,13 +81,19 @@ show_status() {
 install_component() {
     local component="$1"
     local script="$2"
-    
+
     log_info "Installing $component..."
-    
-    if [ -f "$SCRIPTS_DIR/$script" ] || [ -f "$DOTFILES_DIR/$script" ]; then
-        local script_path="$SCRIPTS_DIR/$script"
-        [ -f "$DOTFILES_DIR/$script" ] && script_path="$DOTFILES_DIR/$script"
-        
+
+    local script_path=""
+    if [ -f "$DOTFILES_DIR/$script" ]; then
+        script_path="$DOTFILES_DIR/$script"
+    elif [ -f "$SCRIPTS_DIR/$script" ]; then
+        script_path="$SCRIPTS_DIR/$script"
+    elif [ -f "$script" ]; then
+        script_path="$script"
+    fi
+
+    if [ -n "$script_path" ]; then
         if bash "$script_path" "${@:3}"; then
             log_success "$component installed successfully"
             return 0
@@ -273,7 +282,7 @@ parse_args() {
             install_component "dotfiles" "install.sh" "${@:2}"
             ;;
         --terminals)
-            install_component "terminals" "install.sh" "${@:2}"
+            install_component "terminals" "install.sh" --terminals-only "${@:2}"
             ;;
         --fonts)
             install_component "fonts" "scripts/install-fonts.sh" "${@:2}"

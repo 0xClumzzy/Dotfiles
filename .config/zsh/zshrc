@@ -56,20 +56,24 @@ setopt INC_APPEND_HISTORY   # Write immediately
 HISTSIZE=50000
 SAVEHIST=50000
 HISTFILE="$HOME/.config/zsh/.histfile"
+mkdir -p "${HISTFILE:h}"
 
 # ---- Completion ----
-autoload -Uz compinit
-compinit -d "$HOME/.config/zsh/.zcompdump"
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path "$HOME/.config/zsh/.zcompcache"
+autoload -Uz compinit
+# Re-run compinit after zstyles so they apply (oh-my-zsh may have already run it once).
+compinit -d "$HOME/.config/zsh/.zcompdump"
 
 # ---- Keybindings ----
 bindkey -e  # Emacs mode
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
+if (( ${+widgets[history-substring-search-up]} )); then
+    bindkey '^[[A' history-substring-search-up
+    bindkey '^[[B' history-substring-search-down
+fi
 bindkey '^R' history-incremental-search-backward
 bindkey '^S' history-incremental-search-forward
 
@@ -143,13 +147,18 @@ if [ -f "$HOME/.zshrc.local" ]; then
 fi
 
 # ---- ZSH autosuggestions config ----
-if [ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
-    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
-    ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-    ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
+if ! (( ${+functions[_zsh_autosuggest_start]} )); then
+    if [ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
+        source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+    elif [ -f "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
+        source "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+    fi
 fi
 
 # ---- FZF-tab config ----
-if [ -f /usr/share/zsh/plugins/fzf-tab/fzf-tab.zsh ]; then
-    source /usr/share/zsh/plugins/fzf-tab/fzf-tab.zsh
-fi
+# (loaded via oh-my-zsh plugin when available; avoid double-sourcing)
+export NVM_DIR="$HOME/.config/nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion

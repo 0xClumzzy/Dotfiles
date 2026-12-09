@@ -4,7 +4,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DOTFILES_DIR="${DOTFILES_DIR:-/home/clumzzy/Projects/Dotfiles}"
+DOTFILES_DIR="${DOTFILES_DIR:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 SYNC_SCRIPT="$SCRIPT_DIR/sync-dotfiles.sh"
 SERVICE_FILE="$SCRIPT_DIR/dotfiles-sync.service"
 TIMER_FILE="$SCRIPT_DIR/dotfiles-sync.timer"
@@ -16,6 +16,7 @@ log_info() { echo -e "\033[0;34m[INFO]\033[0m $*"; }
 log_success() { echo -e "\033[0;32m[OK]\033[0m $*"; }
 log_warn() { echo -e "\033[1;33m[WARN]\033[0m $*"; }
 log_error() { echo -e "\033[0;31m[ERROR]\033[0m $*"; }
+log_prompt() { echo -e "\033[0;36m[INPUT]\033[0m $*"; }
 
 # Check dependencies
 check_deps() {
@@ -193,11 +194,11 @@ main() {
     log_success "Installation complete!"
     echo
     echo "Commands:"
-    echo "  systemctl --user status dotfiles-sync.service  # Check daemon status"
-    echo "  systemctl --user logs -f dotfiles-sync.service  # Follow logs"
-    echo "  $SYNC_SCRIPT --status                           # Show sync status"
-    echo "  $SYNC_SCRIPT --sync                             # Manual sync"
-    echo "  $SYNC_SCRIPT --setup-github                     # Setup GitHub remote"
+    echo "  systemctl --user status dotfiles-sync.service   # Check daemon status"
+    echo "  journalctl --user -u dotfiles-sync.service -f   # Follow logs"
+    echo "  $SYNC_SCRIPT --status                            # Show sync status"
+    echo "  $SYNC_SCRIPT --sync                              # Manual sync"
+    echo "  $0 --setup-github                                # Setup GitHub remote"
     echo
     echo "Config: ~/.config/dotfiles-sync.conf"
     echo "Logs: journalctl --user -u dotfiles-sync.service -f"

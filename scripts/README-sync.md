@@ -14,7 +14,7 @@ Automatically commits dotfile changes and pushes to GitHub monthly.
 ## Quick Install
 
 ```bash
-cd /home/clumzzy/Projects/Dotfiles/scripts
+cd /path/to/Dotfiles/scripts
 ./install-sync.sh
 ```
 
@@ -27,7 +27,7 @@ This will:
 ## How It Works
 
 ### File Watcher (Continuous)
-- Uses `inotifywait` to monitor `~/Projects/Dotfiles`
+- Uses `inotifywait` to monitor `~/Dotfiles`
 - Debounces changes (default 5 min) to avoid commit spam
 - Auto-commits with descriptive messages
 - Pushes immediately if it's monthly push time
@@ -108,7 +108,7 @@ PUSH_TIME="03:00"
 ### Push fails with authentication
 ```bash
 # Check remote URL
-cd ~/Projects/Dotfiles && git remote -v
+cd ~/Dotfiles && git remote -v
 
 # Test push manually
 git push origin main
@@ -131,7 +131,7 @@ echo 524288 | sudo tee /proc/sys/fs/inotify/max_user_watches
 journalctl --user -u dotfiles-sync.service -n 50
 
 # Check config syntax
-bash -n ~/Projects/Dotfiles/scripts/sync-dotfiles.sh
+bash -n ~/Dotfiles/scripts/sync-dotfiles.sh
 ```
 
 ## Architecture
@@ -144,7 +144,7 @@ bash -n ~/Projects/Dotfiles/scripts/sync-dotfiles.sh
 │  ├── dotfiles-sync.service  ──► sync-dotfiles.sh --watch    │
 │  └── dotfiles-sync.timer   ──► monthly push trigger         │
 │                                                              │
-│  ~/Projects/Dotfiles/ (git repo)                            │
+│  ~/Dotfiles/ (git repo)                            │
 │  ├── .git/                                                  │
 │  └── ... dotfiles ...                                       │
 │                                                              │
@@ -162,6 +162,6 @@ bash -n ~/Projects/Dotfiles/scripts/sync-dotfiles.sh
 ## Security Notes
 
 - Service runs as your user (no root)
-- `ProtectHome=read-only` - only writes to `~/Projects/Dotfiles` and state dirs
+- `ProtectHome=read-only` - only writes to `~/Dotfiles` and state dirs
 - Git credentials use your existing SSH keys / git config
 - No secrets stored in config file
