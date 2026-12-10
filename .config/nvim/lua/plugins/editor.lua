@@ -109,4 +109,12 @@ return {
       vim.keymap.set("", "T", function() require("hop").hint_char1({ direction = require("hop.hint").HintDirection.BEFORE_CURSOR, current_line_only = true, hint_offset = 1 }) end, { remap = true })
     end,
   },
+
+  -- Rainbow brackets
+  {
+    "HiPhish/rainbow-delimiters.nvim",
+    event = { "BufReadPost", "BufNewFile" },
+    main = "rainbow-delimiters.setup",
+    opts = {},
+  },
 }

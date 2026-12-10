@@ -35,6 +35,22 @@ opt.pumblend = 10         -- transparency for popup menu
 opt.conceallevel = 2
 opt.concealcursor = "nc"
 
+-- Rice polish
+opt.winborder = "rounded"    -- rounded borders on every floating window
+opt.pumheight = 12           -- popup menu max height
+opt.pumwidth = 28
+opt.smoothscroll = true
+opt.splitkeep = "screen"
+opt.laststatus = 3           -- one global statusline
+opt.showmode = false         -- mode lives in lualine
+opt.showcmd = false
+opt.ruler = false
+opt.numberwidth = 2
+opt.cursorlineopt = "number,line"
+opt.mousescroll = "ver:3,hor:6"
+opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50,a:blinkwait700-blinkoff400-blinkon250-Cursor/lCursor,sm:block-blinkwait175-blinkoff150-blinkon175"
+opt.shortmess:append("cC")
+
 -- Transparency support (works with transparent colorschemes)
 opt.background = "dark"
 
