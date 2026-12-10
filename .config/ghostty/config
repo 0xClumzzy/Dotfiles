@@ -1,27 +1,27 @@
 # aesthetics
-background-opacity = 0.78
-background-blur=19
-background=#000000
-foreground=#d8d8d8
+background-opacity = 0.70
+background-blur = 20
+background = #000000
+foreground = #d8d8d8
 
 # typography
 font-family = "JetBrainsMono Nerd Font Mono"
 font-style-italic = "JetBrainsMono Nerd Font Mono Italic"
-font-size=12
-font-thicken=false
-adjust-cell-height=1
-
+font-size = 12
+font-thicken = false
+adjust-cell-height = 1
 
 #copy on select
 scrollback-limit = 100000
 copy-on-select = clipboard
 mouse-hide-while-typing = true
 command = /usr/bin/zsh
-fullscreen=false
+fullscreen = false
 window-decoration = false
 
-#custom shaders
-#custom-shader = ~/.config/ghostty/shaders/spotlight.glsl
+# custom shaders
+#custom-shader = /home/clumzzy/.config/ghostty/aurora.glsl
+custom-shader-animation = true
 
 #links
 link-url = true
