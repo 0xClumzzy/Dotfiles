@@ -21,9 +21,9 @@ style = "fg:dim"
 # ─── Palette: Noctalia ─────────────────────────────
 [palettes.noctalia]
 # Core grays — stepped contrast
-bright    = "#e8e8e8"
-mid       = "#9a9a9a"
-dim       = "#4a4a4a"
+bright    = "#f0f0f0"
+mid       = "#c0c0c0"
+dim       = "#808080"
 accent    = "#ffffff"
 
 # Surface blacks — depth layers
@@ -41,7 +41,7 @@ green     = "#d0d0d0"
 yellow    = "#b8b8b8"
 cyan      = "#d0d0d0"
 magenta   = "#ffffff"
-white     = "#9a9a9a"
+white     = "#c0c0c0"
 black     = "#141414"
 rosewater = "#b8b8b8"
 flamingo  = "#ffffff"
@@ -53,11 +53,11 @@ teal      = "#d0d0d0"
 sky       = "#d0d0d0"
 sapphire  = "#b8b8b8"
 lavender  = "#ffffff"
-text      = "#9a9a9a"
-subtext1  = "#9a9a9a"
-subtext0  = "#4a4a4a"
-overlay2  = "#4a4a4a"
-overlay1  = "#4a4a4a"
+text      = "#c8c8c8"
+subtext1  = "#c8c8c8"
+subtext0  = "#6f6f6f"
+overlay2  = "#6f6f6f"
+overlay1  = "#6f6f6f"
 overlay0  = "#141414"
 
 # ─── Username ──────────────────────────────────────
@@ -246,9 +246,9 @@ time_range = "-"
 # ─── Prompt Character ──────────────────────────────
 [character]
 format = "$symbol "
-success_symbol = "[❯](fg:bright bold)"
-error_symbol = "[✗](fg:accent bold)"
-vimcmd_symbol = "[❮](fg:mid bold)"
+success_symbol = "[0x❯](fg:bright bold)"
+error_symbol = "[0x✗](fg:accent bold)"
+vimcmd_symbol = "[0x❮](fg:mid bold)"
 
 # ─── Disabled Modules ──────────────────────────────
 [localip]

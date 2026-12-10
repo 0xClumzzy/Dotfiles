@@ -122,8 +122,8 @@ if command -v zsh-syntax-highlighting >/dev/null 2>&1 || [ -f /usr/share/zsh/plu
     ZSH_HIGHLIGHT_PATTERNS+=('[0-9]##' 'fg=magenta,bold')
     ZSH_HIGHLIGHT_PATTERNS+=('([0-9]##\.){3}[0-9]##' 'fg=red,bold')
     ZSH_HIGHLIGHT_REGEXP+=('--?[[:alnum:]-]+' 'fg=cyan')
-    ZSH_HIGHLIGHT_STYLES[path]='fg=blue,underline'
-    ZSH_HIGHLIGHT_STYLES[path_prefix]='fg=blue'
+    ZSH_HIGHLIGHT_STYLES[path]='fg=#e8e8e8,underline'
+    ZSH_HIGHLIGHT_STYLES[path_prefix]='fg=#b8b8b8'
 fi
 
 # ---- Fastfetch on startup (commented out) ----
