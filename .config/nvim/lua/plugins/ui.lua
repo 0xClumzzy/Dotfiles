@@ -132,35 +132,21 @@ return {
     event = "VimEnter",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     opts = function()
-      local v = vim.version()
       local headers = {
-        -- neovim block logo
+        -- 0xClumzzy block logo
         {
           "",
-          " ███╗   ██╗███████╗ ██████╗ ██╗   ██╗██╗███╗   ███╗",
-          " ████╗  ██║██╔════╝██╔═══██╗██║   ██║██║████╗ ████║",
-          " ██╔██╗ ██║█████╗  ██║   ██║██║   ██║██║██╔████╔██║",
-          " ██║╚██╗██║██╔══╝  ██║   ██║╚██╗ ██╔╝██║██║╚██╔╝██║",
-          " ██║ ╚████║███████╗╚██████╔╝ ╚████╔╝ ██║██║ ╚═╝ ██║",
-          " ╚═╝  ╚═══╝╚══════╝ ╚═════╝   ╚═══╝  ╚═╝╚═╝     ╚═╝",
-          "",
-        },
-        -- 0x block logo
-        {
-          "",
-          "  ██████╗ ██╗  ██╗",
-          " ██╔═████╗╚██╗██╔╝",
-          " ██║██╔██║ ╚███╔╝ ",
-          " ████╔╝██║ ██╔██╗ ",
-          " ╚██████╔╝██╔╝ ██╗",
-          "  ╚═════╝ ╚═╝  ╚═╝",
+          " ██████╗ ██╗  ██╗",
+          "██╔═████╗╚██╗██╔╝",
+          "██║██╔██║ ╚███╔╝ ",
+          "████╔╝██║ ██╔██╗ ",
+          "╚██████╔╝██╔╝ ██╗",
+          " ╚═════╝ ╚═╝  ╚═╝",
+          "   C l u m z Z y",
           "",
         },
       }
-      math.randomseed(os.time())
-      local header = headers[math.random(#headers)]
-      header[#header] = "   0x rice · nvim " .. v.major .. "." .. v.minor .. "." .. v.patch
-      header[#header + 1] = ""
+      local header = headers[1]
 
       -- Gradient header: one highlight group per line, applied as extmarks
       -- once the dashboard has rendered.
@@ -250,15 +236,7 @@ return {
             { desc = " Quit", group = "Error", key = "q", action = "qa" },
           },
           footer = function()
-            local quotes = {
-              "sharp tools make good work",
-              "measure twice, cut once",
-              "the terminal is the hearth of the home",
-              "simplicity is prerequisite for reliability",
-              "make it work, make it right, make it fast",
-              "rice is a lifestyle, not a setting",
-            }
-            local q = quotes[math.random(#quotes)]
+            local q = "despite withering, flowers still bloom again"
             local lines = {
               "",
               '  "' .. q .. '"',
