@@ -668,3 +668,63 @@ alias() {
     esac
 }
 alias you='fastfetch'
+
+# ---- Dotfiles quick edit ----
+DOTFILES_REPO="${DOTFILES_REPO:-$HOME/Dotfiles}"
+
+# dot [query] - edit a dotfile without cd-ing into the repo.
+#   dot              fuzzy-pick with fzf
+#   dot zshrc        matches .config/zsh/zshrc
+#   dot ghostty/config
+dot() {
+    local repo="${DOTFILES_REPO:-$HOME/Dotfiles}"
+    local file="" f
+
+    if [ $# -gt 0 ]; then
+        for f in "$repo/$1" "$repo/.config/$1" "$repo/.config/zsh/$1" "$repo/.config/bash/$1"; do
+            if [ -e "$f" ]; then file="$f"; break; fi
+        done
+        if [ -z "$file" ] && command -v fzf >/dev/null 2>&1; then
+            f=$(git -C "$repo" ls-files --cached --others --exclude-standard 2>/dev/null |
+                fzf --query "$*" --select-1 --exit-0 --prompt 'dotfile> ')
+            [ -n "$f" ] && file="$repo/$f"
+        fi
+    elif command -v fzf >/dev/null 2>&1; then
+        f=$(git -C "$repo" ls-files --cached --others --exclude-standard 2>/dev/null |
+            fzf --prompt 'dotfile> ' --preview "head -80 '$repo/{}' 2>/dev/null" --preview-window 'down,60%')
+        [ -n "$f" ] && file="$repo/$f"
+    else
+        echo "dot: install fzf or pass a file path" >&2
+        return 1
+    fi
+
+    if [ -z "$file" ] || [ ! -e "$file" ]; then
+        echo "dot: no matching dotfile${1:+ for '$*'}" >&2
+        return 1
+    fi
+    "${EDITOR:-vi}" "$file"
+}
+
+# dots - jump into the dotfiles repo
+dots() {
+    cd "${DOTFILES_REPO:-$HOME/Dotfiles}" || return
+}
+
+# dotg - git on the dotfiles repo from anywhere (status --short by default)
+dotg() {
+    local repo="${DOTFILES_REPO:-$HOME/Dotfiles}"
+    if [ $# -eq 0 ]; then
+        git -C "$repo" status --short
+    else
+        git -C "$repo" "$@"
+    fi
+}
+
+# dotsrc - reload the current shell's config
+dotsrc() {
+    case ${SHELL##*/} in
+        zsh)  source "$HOME/.zshrc" ;;
+        bash) source "$HOME/.bashrc" ;;
+        *)    echo "dotsrc: unsupported shell: $SHELL" >&2; return 1 ;;
+    esac
+}
