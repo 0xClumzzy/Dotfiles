@@ -169,3 +169,6 @@ export NVM_DIR="$HOME/.config/nvm"
 if [ -f "$DOTFILES_DIR/zsh/typing-animation.zsh" ]; then
     source "$DOTFILES_DIR/zsh/typing-animation.zsh"
 fi
+
+# muse: a short quote on every new terminal
+command -v muse >/dev/null && muse

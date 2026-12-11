@@ -1,0 +1,11 @@
+# tumi configuration
+confirm = yes
+explain = yes
+simplify = 0
+trash = yes
+include = /home/clumzzy/.zshrc
+include = /home/clumzzy/.bashrc
+include = /home/clumzzy/.config/bash/aliases.sh
+rc = /home/clumzzy/.zshrc
+rc = /home/clumzzy/.bashrc
+rc = /home/clumzzy/.config/bash/aliases.sh
