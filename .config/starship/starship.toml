@@ -6,16 +6,16 @@ command_timeout = 2000
 scan_timeout = 30
 add_newline = false
 
-# Two-line prompt with rounded powerline separators
+# Two-line prompt with cozy dingbat accents
 format = """
-[┌─](fg:accent)$username$sudo$hostname$directory$status$jobs$cmd_duration$fill
-[└─](fg:dim)$character"""
+[╭](fg:dim)[✦](fg:accent)[─](fg:dim) $username$sudo$hostname$directory$status$jobs$cmd_duration$fill
+[╰](fg:dim)[✧](fg:accent)[─](fg:dim) $character"""
 
 right_format = "$time"
-continuation_prompt = "[└─](fg:dim)"
+continuation_prompt = "[╰](fg:dim)[✧](fg:accent)[─](fg:dim)"
 
 [fill]
-symbol = "─"
+symbol = "✩ "
 style = "fg:dim"
 
 # ─── Palette: Noctalia ─────────────────────────────
